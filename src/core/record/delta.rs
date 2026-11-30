@@ -1,4 +1,4 @@
-use crate::core::vault::collection::RecordPayload;
+use super::RecordPayload;
 
 pub enum RecordDelta<T: RecordPayload> {
     // ID, Item

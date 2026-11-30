@@ -18,10 +18,7 @@ use crate::{
         liquid::{LiquidButton, LiquidButtonAppearance},
         row,
     },
-    core::{
-        Money, PitakaState,
-        collection::{Account, Transaction},
-    },
+    core::{Account, Money, PitakaState, Transaction, filter},
 };
 
 pub struct AccountsPage {
@@ -53,11 +50,14 @@ impl AccountsPage {
 
                         this.state.update(cx, |state, cx| {
                             if let Some(vault) = &mut state.active_vault {
-                                if let Some(record) = vault.get_account(id) {
+                                if let Ok(Some(record)) = vault
+                                    .query::<Account>()
+                                    .first(filter!(|account| account.id == id))
+                                    .collect()
+                                {
                                     let mut account = record.item;
-
                                     account.display_name = name.into();
-                                    vault.accounts().update(id, account);
+                                    vault.update(id, account);
                                 }
                             }
                         });
@@ -102,9 +102,9 @@ impl Render for AccountsPage {
                         .label("Add Account")
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.state.update(cx, |state, cx| {
-                                if let Some(doc) = &mut state.active_vault {
+                                if let Some(vault) = &mut state.active_vault {
                                     let dname = this.acct_dname_ipt.read(cx).value();
-                                    doc.accounts().add(Account {
+                                    vault.add(Account {
                                         display_name: dname.into(),
                                     });
                                 };
@@ -152,8 +152,9 @@ impl Render for AccountsPage {
                                             .on_click(cx.listener(|this, _, _, cx| {
                                                 if let Some(id) = this.selected_acct_id {
                                                     this.state.update(cx, |state, cx| {
-                                                        if let Some(doc) = &mut state.active_vault {
-                                                            doc.accounts().delete(id);
+                                                        if let Some(vault) = &mut state.active_vault
+                                                        {
+                                                            vault.delete::<Account>(id);
                                                             cx.notify();
                                                         }
                                                     });
@@ -181,13 +182,13 @@ impl Render for AccountsPage {
                             .label("Add Transaction")
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.state.update(cx, |state, cx| {
-                                    if let Some(doc) = &mut state.active_vault {
+                                    if let Some(vault) = &mut state.active_vault {
                                         if let Some(id) = this.selected_acct_id {
                                             let desc = this.trans_desc_ipt.read(cx).value();
                                             let s_amnt = this.trans_amnt_ipt.read(cx).value();
 
                                             if let Ok(amount) = s_amnt.parse::<Money>() {
-                                                doc.transactions().add(Transaction {
+                                                vault.add(Transaction {
                                                     account_id: id,
                                                     occured_at: Utc::now(),
                                                     description: desc.into(),

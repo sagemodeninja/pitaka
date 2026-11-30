@@ -3,11 +3,10 @@ use std::io;
 
 use indexmap::IndexMap;
 
-use super::Transaction;
 use super::index::index;
-use super::{Account, AnyCollection, Collection, CollectionHeader, CollectionType};
+use super::{AnyCollection, Collection, CollectionHeader, CollectionType, filter};
+use crate::core::record::{Account, Transaction};
 use crate::core::vault;
-use crate::core::vault::collection::filter;
 use crate::utils::{extensions::file::FileCursorExtensions, file::FileHandle};
 
 const COLLECTION_SIZE: u64 = 40;

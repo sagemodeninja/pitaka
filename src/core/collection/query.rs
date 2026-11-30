@@ -1,6 +1,7 @@
 use std::io;
 
-use super::{RecordPayload, RecordSlice, index::IndexValue};
+use super::index::IndexValue;
+use crate::core::record::{RecordPayload, RecordSlice};
 
 type QueryResult<T> = Vec<RecordSlice<T>>;
 
@@ -102,11 +103,11 @@ macro_rules! filter {
     (|$record:ident| $receiver:ident.$first:ident$(.$rest:ident)* == $value:expr) => {{
         let value = $value;
 
-        $crate::core::vault::collection::QueryFilter {
+        $crate::core::QueryFilter {
             field: concat!(stringify!($first) $(, "_", stringify!($rest))*),
             value: value.into(),
             evaluator: Box::new(
-                move |$record: &$crate::core::vault::collection::RecordSlice<_>| {
+                move |$record: &$crate::core::RecordSlice<_>| {
                     $receiver.$first$(.$rest)* == value
                 },
             ),

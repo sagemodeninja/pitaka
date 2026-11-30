@@ -1,14 +1,17 @@
-pub mod collection;
-mod header;
+pub(super) mod header;
 
 use std::fs::{File, OpenOptions};
 use std::io;
 use std::path::PathBuf;
 
+use super::collection::{
+    CollectionError, CollectionQueryBuilder, CollectionType, RootCollection, filter,
+};
+use super::record::{Account, RecordSlice, Transaction};
 use crate::utils::file::FileHandle;
-use collection::{Account, Collection, RootCollection, Transaction};
-use collection::{RecordSlice, filter};
 use header::PitakaVaultHeader;
+
+type CollectionResult = Result<(), CollectionError>;
 
 pub struct PitakaVault {
     file: File,
@@ -56,29 +59,40 @@ impl PitakaVault {
         &self.header.display_name
     }
 
-    pub fn accounts(&mut self) -> &mut Collection<Account> {
-        self.collections.get::<Account>()
-    }
-
-    pub fn transactions(&mut self) -> &mut Collection<Transaction> {
-        self.collections.get::<Transaction>()
-    }
-
-    pub fn get_account(&mut self, id: u64) -> Option<RecordSlice<Account>> {
-        let res = self
-            .collections
-            .get::<Account>()
+    #[rustfmt::skip]
+    pub fn query<T: CollectionType + 'static>(
+        &mut self
+    ) -> CollectionQueryBuilder<'_, T> {
+        self.collections
+            .get::<T>()
             .query(&mut self.file)
-            .first(filter!(|account| account.id == id))
-            .collect();
+    }
 
-        match res {
-            Ok(result) => result,
-            Err(error) => {
-                println!("{:?}", error);
-                None
-            }
-        }
+    #[rustfmt::skip]
+    pub fn add<T: CollectionType + 'static>(&mut self, item: T) {
+        self.collections
+            .get::<T>()
+            .add(item)
+    }
+
+    #[rustfmt::skip]
+    pub fn update<T: CollectionType + 'static>(
+        &mut self,
+        id: u64,
+        item: T,
+    ) -> CollectionResult {
+        self.collections
+            .get::<T>()
+            .update(id, item)
+    }
+
+    #[rustfmt::skip]
+    pub fn delete<T: CollectionType + 'static>(
+        &mut self, id: u64
+    ) -> CollectionResult {
+        self.collections
+            .get::<T>()
+            .delete(id)
     }
 
     pub fn get_all_accts(&mut self) -> io::Result<Vec<RecordSlice<Account>>> {

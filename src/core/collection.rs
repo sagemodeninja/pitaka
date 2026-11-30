@@ -1,33 +1,27 @@
-mod account;
 mod any;
 mod directory;
 mod error;
 mod header;
 mod index;
 mod query;
-mod record;
 mod root;
-mod transaction;
 
-pub use account::*;
 pub use any::*;
 pub use error::*;
 pub use header::*;
 pub use query::*;
-pub use record::*;
 pub use root::*;
-pub use transaction::*;
 
 use std::collections::BTreeMap;
 use std::fs::File;
-use std::io::{self};
+use std::io;
 use std::os::unix::fs::MetadataExt;
 
-use crate::core::vault::collection::delta::RecordDelta::{self, Create, Delete, Update};
-use crate::core::vault::collection::directory::RecordDirectory;
-use crate::core::vault::collection::index::{CollectionIndex, CollectionIndexBuilder, IndexValue};
-use crate::core::vault::collection::location::RecordLocation::{self, InMemory, OnDisk};
-use crate::core::vault::collection::query::CollectionQueryBuilder;
+use self::directory::RecordDirectory;
+use self::index::{CollectionIndex, CollectionIndexBuilder};
+use super::record::delta::RecordDelta::{self, Create, Delete, Update};
+use super::record::location::RecordLocation::{self, InMemory, OnDisk};
+use super::record::{Record, RecordPayload, RecordSlice};
 use crate::utils::extensions::file::{
     FileCursorExtensions, FileReadExtensions, FileWriteExtensions,
 };
@@ -60,16 +54,16 @@ impl<T: RecordPayload> Collection<T> {
 
     pub fn build_indexes(&mut self, file: &mut File) -> io::Result<()> {
         let header = &self.header;
-        let mut o_r_next = header.o_first_record;
+        let mut o_r_curr = header.o_first_record;
 
         for _ in 0..header.record_count {
-            file.move_to(o_r_next)?;
+            file.move_to(o_r_curr)?;
             let record = Record::<T>::read_from_file(file)?;
 
-            self.directory.insert(record.id, OnDisk(o_r_next));
+            self.directory.insert(record.id, OnDisk(o_r_curr));
             self.indexes.insert(record.id, &record.item);
 
-            o_r_next = record.o_next;
+            o_r_curr = record.o_next;
         }
 
         Ok(())
@@ -185,18 +179,13 @@ impl<T: RecordPayload> Collection<T> {
                         if let Some(delta) = self.updates.get(&id) {
                             match delta {
                                 Create(..) => {
-                                    // Just change what's stored...
                                     self.updates.insert(id, RecordDelta::Create(id, item));
                                 }
                                 Update(_, offset, _) => {
                                     let delta = RecordDelta::Update(id, *offset, item);
                                     self.updates.insert(id, delta);
                                 }
-                                _ => {
-                                    return Err(CollectionError::InvalidOperation(
-                                        "Cannot update a deleted record.".into(),
-                                    ));
-                                }
+                                _ => unreachable!(),
                             }
                         }
                     }
@@ -227,7 +216,7 @@ impl<T: RecordPayload> Collection<T> {
                                     self.updates.insert(id, Delete(*offset));
                                     self.directory.remove(index);
                                 }
-                                Delete(..) => {}
+                                Delete(..) => unreachable!(),
                             }
                         }
                     }

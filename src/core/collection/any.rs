@@ -2,7 +2,8 @@ use std::{any::Any, fs::File, io};
 
 use crate::utils::file::FileHandle;
 
-use super::{Collection, CollectionHeader, RecordPayload};
+use super::{Collection, CollectionHeader};
+use crate::core::record::RecordPayload;
 
 // Object
 pub trait CollectionObject {

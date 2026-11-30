@@ -20,8 +20,13 @@ dependencies, not whether code is logic, shared, or generic.
 | `src/components` | Reusable UI elements. | Launch action component. |
 | Application integration | Connect user actions to core. | Menus, key bindings, dialogs, action handlers. |
 
-A collection query builder belongs in `src/core/vault/collection/query.rs`
-because it operates on `Collection<T>`, even when generic over `T`.
+Define each Pitaka module in a named `.rs` file and put its child modules
+in a directory with the same name, such as `collection.rs` and `collection/`.
+
+Vaults, collections, and records are sibling modules under `src/core`.
+`collection.rs` defines collections, and `collection/` holds their query builder,
+indexes, and storage helpers. `record.rs` defines the record types and payload
+trait, and `record/` holds payloads such as `Account` and `Transaction`.
 
 ## Dependencies
 
@@ -38,6 +43,16 @@ contain application integration; `utils/dir.rs` includes Pitaka configuration.
 Revisit their placement when changing that area.
 
 ## Devlogs
+
+<details>
+<summary><strong>Nov. 30, 2026</strong></summary>
+<br>
+
+| Time | Logs |
+| --- | --- |
+| 10:51 AM +08:00 | Moved collections and records into sibling modules under `core`, placed account and transaction payloads under `record`, and updated imports and macro paths. Then applied the named module file layout throughout `src`. |
+
+</details>
 
 <details>
 <summary><strong>Nov. 28, 2026</strong></summary>

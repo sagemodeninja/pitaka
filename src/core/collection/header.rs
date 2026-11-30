@@ -3,11 +3,11 @@ use std::{
     io::{self, Seek},
 };
 
-use super::{CollectionType, RecordPayload};
+use super::CollectionType;
+use crate::core::record::RecordPayload;
 use crate::utils::{extensions::file::*, file::FileHandle};
 
 pub const HEADER_SIZE: u64 = 40;
-
 const RESERVED_SIZE: usize = 7;
 
 #[derive(Clone, Copy)]
@@ -48,16 +48,14 @@ impl FileHandle for CollectionHeader {
     fn read_from_file(file: &mut File) -> io::Result<Self> {
         let position = file.stream_position()?;
 
-        let header = Self {
+        Ok(Self {
             c_type: file.read_le_u8()?,
             record_count: file.read_le_u64()?,
             next_record_id: file.read_le_u64()?,
             o_first_record: file.read_le_u64()?,
             o_last_record: file.read_le_u64()?,
             position,
-        };
-
-        Ok(header)
+        })
     }
 
     fn write_to_file(&mut self, file: &mut File) -> io::Result<()> {

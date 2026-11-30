@@ -1,7 +1,7 @@
 use std::slice::Iter;
 
 use super::CollectionError;
-use super::location::RecordLocation;
+use crate::core::record::location::RecordLocation;
 
 type Entry = (u64, RecordLocation);
 

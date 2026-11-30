@@ -4,9 +4,9 @@ use std::io::Result;
 use chrono::DateTime;
 use chrono::Utc;
 
+use super::RecordPayload;
+use crate::core::collection::CollectionType;
 use crate::core::types::Money;
-use crate::core::vault::collection::CollectionType;
-use crate::core::vault::collection::RecordPayload;
 use crate::utils::extensions::file::FileReadExtensions;
 use crate::utils::extensions::file::FileWriteExtensions;
 use crate::utils::extensions::string::StringExtensions;

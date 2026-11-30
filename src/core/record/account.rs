@@ -1,8 +1,9 @@
 use std::fs::File;
 use std::io;
 
+use super::RecordPayload;
 use crate::{
-    core::vault::collection::{CollectionType, RecordPayload},
+    core::collection::CollectionType,
     utils::{
         extensions::{
             file::{FileReadExtensions, FileWriteExtensions},

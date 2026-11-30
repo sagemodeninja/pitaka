@@ -1,4 +1,4 @@
-use crate::core::vault::collection::RecordPayload;
+use crate::core::record::RecordPayload;
 
 use super::value::IndexValue;
 use std::collections::HashMap;
@@ -48,7 +48,7 @@ impl<T: RecordPayload> CollectionIndexBuilder<T> {
 
 macro_rules! index {
     (|$record:ident| $receiver:ident.$first:ident$(.$rest:ident)*) => {
-        $crate::core::vault::collection::CollectionIndex {
+        $crate::core::collection::index::CollectionIndex {
             field: concat!(stringify!($first) $(, "_", stringify!($rest))*),
             evaluator: Box::new(|$record| $receiver.$first$(.$rest)*.into())
         }
