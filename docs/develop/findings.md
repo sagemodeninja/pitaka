@@ -15,6 +15,10 @@ The developer and agent can both add verified findings. Include the observed beh
 
 | Finding | Evidence | Status | Resolution |
 | --- | --- | --- | --- |
+| `AnchorTarget` reports the enclosing window’s bounds. | [Its click handler](../../src/components/anchor_target.rs) forwards `window.bounds()`, so [popup placement](../../src/components/popup_window.rs) uses the window’s bottom edge. | Open | |
+| GPUI Wayland anchored popups use compositor placement. | The `gpui-pre-linux` 0.3.12 Wayland backend creates an `xdg_popup` with an anchor rectangle and constraint adjustments. Floating windows use a regular Wayland toplevel. | Open | |
+| The current GPUI macOS backend rejects native anchored popups. | The `gpui-pre-macos` 0.3.12 backend rejects `WindowKind::AnchoredPopup` in `MacPlatform::open_window`. | Open | |
+| `LiquidSurface` currently paints its outline and highlight, with its fill disabled. | [The canvas render callback](../../src/components/liquid/surface.rs) leaves the `draw_tint` call commented out. | Open | |
 | Metal backdrop batches used the regular quad instance binding. | Backdrop ranges index `scene.backdrops`, while the draw routine previously bound the upload of `scene.quads`. | Resolved | [The Metal renderer](../../vendor/gpui-pre-apple/src/metal_renderer.rs) uploads backdrop geometry separately and binds it for backdrop draws. |
 | The experimental backdrop paint method passed a `Backdrop` to a border-only helper that takes a `Quad`. | [The paint methods](../../vendor/gpui-pre/src/window.rs) use different scene primitives. | Resolved | Backdrop painting submits one primitive for the full region. `cargo check --offline` passes. |
 | The account lookup records an ID filter that the query collector does not apply. | [The builder](../../src/core/collection/query.rs) adds the filter to `plan.filters`, while [the collector](../../src/core/collection.rs) selects candidates using only `plan.indexed_filters`. | Open | |

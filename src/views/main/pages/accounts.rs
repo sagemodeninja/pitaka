@@ -1,7 +1,7 @@
 use chrono::Utc;
 use gpui::{
-    App, AppContext, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement, Render,
-    StatefulInteractiveElement, Styled, Subscription, Window, div, px, rgba,
+    App, AppContext, Bounds, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement,
+    Pixels, Render, StatefulInteractiveElement, Styled, Subscription, Window, div, px, rgba,
 };
 use gpui_kit::{
     base::input::{InputEvent, InputState, MaskPattern},
@@ -14,12 +14,21 @@ use gpui_kit::{
 
 use crate::{
     components::{
-        AccountCard, CustomIcon, ScalableIcon, column,
+        AccountCard, AnchorTarget, CustomIcon, PopupWindowOptions, PopupWindowPlacement,
+        ScalableIcon, column,
         liquid::{LiquidButton, LiquidButtonAppearance},
-        row,
+        open_popup_window, row,
     },
     core::{Account, Money, PitakaState, Transaction, filter},
 };
+
+pub struct PopupProbe {}
+
+impl Render for PopupProbe {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child("Hello World")
+    }
+}
 
 pub struct AccountsPage {
     state: Entity<PitakaState>,
@@ -136,12 +145,29 @@ impl Render for AccountsPage {
                                 row()
                                     .gap_1()
                                     .child(
-                                        LiquidButton::new("liquid-add-button")
-                                            .icon(ScalableIcon::new(IconName::Plus).size(20.0))
-                                            .on_click(cx.listener(|this, _, _, cx| {
-                                                this.acct_form_visible = true;
-                                                cx.notify();
-                                            })),
+                                        AnchorTarget::new("sample-target")
+                                            .child(
+                                                LiquidButton::new("liquid-add-button").icon(
+                                                    ScalableIcon::new(IconName::Plus).size(20.0),
+                                                ),
+                                            )
+                                            .on_click(cx.listener(
+                                                |_, bounds: &Bounds<Pixels>, window, cx| {
+                                                    let options = PopupWindowOptions {
+                                                        width: px(240.0),
+                                                        height: px(120.0),
+                                                        placement: PopupWindowPlacement::Right,
+                                                    };
+
+                                                    open_popup_window(
+                                                        options,
+                                                        cx,
+                                                        window,
+                                                        bounds,
+                                                        PopupProbe {},
+                                                    );
+                                                },
+                                            )),
                                     )
                                     .child(
                                         LiquidButton::new("liquid-edit-button")

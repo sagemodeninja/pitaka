@@ -11,6 +11,16 @@ This acts as both official documentation and devlogs.
 ## Devlogs
 
 <details>
+<summary><strong>Nov. 30, 2026</strong></summary>
+<br>
+
+| Time | Logs |
+| --- | --- |
+| 07:23 PM +08:00 | The custom-shaped popup needs to extend outside the main window. Proposed a separate transparent, titlebar-free GPUI window that paints the `LiquidSurface` squircle. Target macOS, Windows, and Linux. Use manual screen positioning where supported and compositor-relative anchoring on Wayland. |
+
+</details>
+
+<details>
 <summary><strong>Nov. 25, 2026</strong></summary>
 <br>
 
